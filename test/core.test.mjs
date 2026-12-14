@@ -83,6 +83,19 @@ test("public exports exclude private notes, escape markup and contain real artif
   assert.ok(files["event.ics"].toString().includes("DTSTART:20261017T210000Z"));
   assert.ok(!files["index.html"].toString().includes("fonts.googleapis"));
 });
+test("only real drafts offer calendar and map actions", async () => {
+  const sample = exampleProject();
+  for (const status of ["scheduled", "cancelled"]) {
+    const html = await siteHTML({ ...sample, status });
+    assert.match(html, /Start Protest\.cmd/);
+    assert.doesNotMatch(html, /href="event\.ics"|openstreetmap\.org/);
+  }
+  const regular = await siteHTML({ ...sample, example: false });
+  assert.match(regular, /href="event\.ics"/);
+  assert.match(regular, /openstreetmap\.org/);
+  assert.doesNotMatch(regular, /Start Protest\.cmd/);
+});
+
 test("calendar escapes injected lines and folds UTF8 safely", () => {
   const p = {
     ...exampleProject(),

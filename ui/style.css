@@ -296,6 +296,13 @@ h2 {
   border: 0;
   background: var(--paper);
 }
+.restore-status:not(:empty) {
+  padding: 12px 4%;
+  background: var(--lime);
+  border-bottom: 2px solid;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
 .draft-controls {
   display: flex;
   align-items: center;

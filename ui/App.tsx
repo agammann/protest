@@ -10,6 +10,7 @@ export default function App() {
     [view, setView] = useState("flier"),
     [showGuide, setShowGuide] = useState(false),
     [error, setError] = useState(""),
+    [restored, setRestored] = useState(false),
     [saving, setSaving] = useState("Saved on this computer"),
     [revision, setRevision] = useState(0),
     [busy, setBusy] = useState(false);
@@ -49,6 +50,7 @@ export default function App() {
     const next = { ...projectRef.current, [key]: value };
     projectRef.current = next;
     setP(next);
+    setRestored(false);
     setSaving("Unsaved changes");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(
@@ -61,6 +63,7 @@ export default function App() {
     );
   };
   const act = async (fn: () => Promise<void>) => {
+    setRestored(false);
     setBusy(true);
     setError("");
     try {
@@ -101,6 +104,7 @@ export default function App() {
       setP(next);
       setRevision((v) => v + 1);
       setStep(0);
+      setRestored(true);
     });
   };
   useEffect(() => {
@@ -183,6 +187,9 @@ export default function App() {
           }}
         />
       </header>
+      <div role="status" className="restore-status">
+        {restored && `Project restored — ${p.title || "Untitled draft"} saved on this computer.`}
+      </div>
       <main>
         <section className="hero">
           <h1>
@@ -192,10 +199,9 @@ export default function App() {
           </h1>
           <div>
             <p>
-              Turn a reason to gather into a flier and a website. Yours to make.
-              Yours to publish.
+              Draft your flier offline. Preview it here and download it from Design.
             </p>
-            <small>Free. Open source. On your terms.</small>
+            <small>No account needed. Publishing is optional.</small>
           </div>
         </section>
         <nav className="steps" aria-label="Creation steps">
@@ -310,14 +316,14 @@ export default function App() {
             )}
             <p>
               {p.example
-                ? "Fictional example. Make it yours."
+                ? "Fictional example. Try editing the title, then save your project."
                 : "Your details stay here until you publish."}
             </p>
           </aside>
         </div>
       </main>
       <footer className="app-footer">
-        <span>Plan your protest. Create your flier. Publish your site.</span>
+        <span>Save your draft and export your flier offline.</span>
         <a
           href="https://github.com/agammann/protest"
           target="_blank"

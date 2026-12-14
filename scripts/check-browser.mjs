@@ -58,6 +58,7 @@ try{
  // Copy a saved project into a new data directory through the real import handler.
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'New draft',exact:true}).click();await page.getByRole('button',{name:'Load example',exact:true}).waitFor();assert.equal(await page.getByLabel('Protest title',{exact:true}).inputValue(),'');
  await page.getByRole('button',{name:'Open project',exact:true}).click();const restored=page.waitForResponse(response=>response.url()===base+'/api/project'&&response.request().method()==='PUT'&&response.request().postDataJSON()?.id===finalExpected.id);await page.locator('input[type=file]').setInputFiles(path.join(out,'final-private-backup.json'));assert.equal((await restored).status(),200);await saved();assert.deepEqual((await(await page.request.get(base+'/api/session')).json()).project,finalExpected);report.checks.push('replace draft then restore backup preserves exact ID and all private fields');
+ await page.getByRole('status').filter({hasText:'Project restored'}).waitFor();
  report.checks.push('full server restart preserves exact saved project and private notes');
  const generated=await buildFiles(finalExpected,'');
  const siteDir=path.join(data,'generated-public');await mkdir(siteDir);

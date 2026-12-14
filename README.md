@@ -2,20 +2,35 @@
 
 **Make some noise. Give people somewhere to show up.**
 
-Protest turns event details into a printable flier, social images, a calendar invitation, and an event website on your own GitHub Pages account. Run the editor on your computer, save your draft there, and review the public files before publishing.
+Make a flier on your computer. After installation you can draft, preview, export and reopen your work offline without an account. Publishing an event website on GitHub Pages is optional.
+
+**Get the local editor** · [Windows x64 release](https://github.com/agammann/protest/releases/tag/v1.0.1) · [Source setup](#build-from-source)
+
+The [fictional example site](https://agammann.github.io/protest-example/) shows the output. To edit a draft, launch Protest on your computer and use the local address printed in its terminal.
+
+## Try it offline
+
+[Start on Windows](#start-on-windows) or [build from source](#build-from-source), then keep the fictional example for this walkthrough.
+
+1. In **Purpose**, change **Protest title** to “Fictional Library Day”. Wait for **Saved on this computer** and check the flier preview.
+2. Select **Design** and **Download editable SVG**. Open the downloaded flier locally to check the title.
+3. Select **Save project**. Keep the JSON private because it includes private notes. Reload and check that the edited title remains.
+4. Use **Open project** to select the JSON backup. The imported draft replaces the current one. Look for **Project restored** and check the title again in **Purpose**.
+
+You can stop here. When ready to start your own event, back up your work before choosing **New draft**. [Publication](#publish-and-update) is a separate step that requires GitHub and a review.
 
 ![Protest editor](docs/protest-editor.png)
 
 Free software under the [MIT license](LICENSE). No Protest account, subscription, custom domain, or hosted backend is required. Publication uses your own GitHub account.
 
-Version 1.0.1 is an unpublished source candidate. Version 1.0.0 provides the available source and Windows packages. See the [verification record](docs/VERIFICATION.md) for the candidate checks.
+Version 1.0.1 includes Windows and source packages. See the [verification record](docs/VERIFICATION.md) for pre-release checks.
 
 ## Start on Windows
 
-Download `Protest-1.0.0-windows-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/agammann/protest/releases/tag/v1.0.0). Check the ZIP's SHA256 against its line in that file:
+Download `Protest-1.0.1-windows-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/agammann/protest/releases/tag/v1.0.1). Check the ZIP's SHA256 against its line in that file:
 
 ```powershell
-Get-FileHash .\Protest-1.0.0-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Protest-1.0.1-windows-x64.zip -Algorithm SHA256
 ```
 
 Extract the **whole folder**, then double click **Start Protest.cmd**. The Windows x64 package includes Node.js, GitHub CLI and production dependencies; it needs no separate Node.js installation. Keep its terminal window open while you work. The editor normally opens at `http://127.0.0.1:4317`; it chooses another local port if that port is occupied.
@@ -23,17 +38,12 @@ Extract the **whole folder**, then double click **Start Protest.cmd**. The Windo
 1. **Purpose:** explain why you are gathering, the change you want, and who is organizing.
 2. **Details:** add the date, time zone, address, exact meeting point, accessibility information and expectations.
 3. **Design:** choose a palette and download a Letter or A4 PDF, editable SVG, square PNG or story PNG.
-4. **Publish:** connect GitHub, choose a site name, review the destination and public files, then approve publication.
-
-The initial draft is explicitly fictional. **New draft** replaces it with a blank real-event draft. Wait for **Saved on this computer** before closing. Use **Save project** before replacing or moving your draft: that JSON backup includes your private notes.
-
-For a first run, keep the fictional draft, edit its title, download an SVG, save the project, reload, then open the saved project. These steps work without GitHub or an internet connection after installation.
 
 ## Build from source
 
 Requires Node.js **24 or newer** and **pnpm 11.19.0**. [GitHub CLI](https://cli.github.com/) is needed only to publish. Install pnpm if necessary with `npm install --global pnpm@11.19.0`.
 
-Download `protest_1.0.0_source.zip`, verify its SHA256, and extract it. From the extracted project directory:
+Download [`protest_1.0.1_source.zip`](https://github.com/agammann/protest/releases/tag/v1.0.1), verify its SHA256, and extract it. From the extracted project directory:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -80,7 +90,7 @@ For local MCP, replace these paths with your installation paths:
 
 Windows portable users can use the included `node.exe` as `command`. The six local tools are `get_protest`, `create_protest`, `update_protest`, `check_protest`, `export_materials` and `prepare_publication`. They do not upload. Publication requires review in the editor. Avoid simultaneous browser and MCP edits to the same draft.
 
-Generated public sites register two read-only WebMCP tools, `get_protest_details` and `get_participant_instructions`, when supported by the browser. They expose organizer-provided public event data and mark it as untrusted content in the 1.0.1 source candidate. Browser support is experimental; ordinary site navigation and downloads work without WebMCP.
+Generated public sites register two read-only WebMCP tools, `get_protest_details` and `get_participant_instructions`, when supported by the browser. They expose organizer-provided public event data and mark it as untrusted content in version 1.0.1. Browser support is experimental; ordinary site navigation and downloads work without WebMCP.
 
 ## Develop and contribute
 
