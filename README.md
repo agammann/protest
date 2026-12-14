@@ -4,7 +4,7 @@
 
 Make a flier on your computer. After installation you can draft, preview, export and reopen your work offline without an account. Publishing an event website on GitHub Pages is optional.
 
-**Get the local editor** · [Windows x64 release](https://github.com/agammann/protest/releases/tag/v1.0.1) · [Source setup](#build-from-source)
+**Get the local editor** · [Windows x64 release](https://github.com/agammann/protest/releases/tag/v1.0.2) · [Source setup](#build-from-source)
 
 The [fictional example site](https://agammann.github.io/protest-example/) shows the output. To edit a draft, launch Protest on your computer and use the local address printed in its terminal.
 
@@ -23,14 +23,14 @@ You can stop here. When ready to start your own event, back up your work before 
 
 Free software under the [MIT license](LICENSE). No Protest account, subscription, custom domain, or hosted backend is required. Publication uses your own GitHub account.
 
-Version 1.0.1 includes Windows and source packages. See the [verification record](docs/VERIFICATION.md) for pre-release checks.
+Version 1.0.2 includes Windows and source packages. See the [verification record](docs/VERIFICATION.md) for pre-release checks.
 
 ## Start on Windows
 
-Download `Protest-1.0.1-windows-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/agammann/protest/releases/tag/v1.0.1). Check the ZIP's SHA256 against its line in that file:
+Download `Protest-1.0.2-windows-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/agammann/protest/releases/tag/v1.0.2). Check the ZIP's SHA256 against its line in that file:
 
 ```powershell
-Get-FileHash .\Protest-1.0.1-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Protest-1.0.2-windows-x64.zip -Algorithm SHA256
 ```
 
 Extract the **whole folder**, then double click **Start Protest.cmd**. The Windows x64 package includes Node.js, GitHub CLI and production dependencies; it needs no separate Node.js installation. Keep its terminal window open while you work. The editor normally opens at `http://127.0.0.1:4317`; it chooses another local port if that port is occupied.
@@ -43,7 +43,7 @@ Extract the **whole folder**, then double click **Start Protest.cmd**. The Windo
 
 Requires Node.js **24 or newer** and **pnpm 11.19.0**. [GitHub CLI](https://cli.github.com/) is needed only to publish. Install pnpm if necessary with `npm install --global pnpm@11.19.0`.
 
-Download [`protest_1.0.1_source.zip`](https://github.com/agammann/protest/releases/tag/v1.0.1), verify its SHA256, and extract it. From the extracted project directory:
+Download [`protest_1.0.2_source.zip`](https://github.com/agammann/protest/releases/tag/v1.0.2), verify its SHA256, and extract it. From the extracted project directory:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -90,7 +90,7 @@ For local MCP, replace these paths with your installation paths:
 
 Windows portable users can use the included `node.exe` as `command`. The six local tools are `get_protest`, `create_protest`, `update_protest`, `check_protest`, `export_materials` and `prepare_publication`. They do not upload. Publication requires review in the editor. Avoid simultaneous browser and MCP edits to the same draft.
 
-Generated public sites register two read-only WebMCP tools, `get_protest_details` and `get_participant_instructions`, when supported by the browser. They expose organizer-provided public event data and mark it as untrusted content in version 1.0.1. Browser support is experimental; ordinary site navigation and downloads work without WebMCP.
+Generated public sites register two read-only WebMCP tools, `get_protest_details` and `get_participant_instructions`, when supported by the browser. They expose organizer-provided public event data and mark it as untrusted content in version 1.0.2. Browser support is experimental; ordinary site navigation and downloads work without WebMCP.
 
 ## Develop and contribute
 

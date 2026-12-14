@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Guide first-time users through offline editing and flier export, and confirm when a project backup has been restored.
+- Link fictional examples to the local editor and reserve calendar and map actions for real drafts.
+
 ## 1.0.1
 
 - Update Vite to 7.3.8 for the [upstream development-server advisory](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7).
