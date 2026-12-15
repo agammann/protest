@@ -2,8 +2,10 @@
 
 **Make some noise. Give people somewhere to show up.**
 
-- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) · [View editor screenshot](docs/protest-editor.png) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
+- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
 - **View a published flier** — [Open the fictional library example](https://agammann.github.io/protest-example/) to see how a cancellation appears on the public page.
+
+<a href="docs/protest-editor.png"><img src="docs/protest-editor.png" alt="Protest editor and flier preview" width="280"></a>
 
 After installation you can draft, preview, export and reopen your work offline without an account. Publishing an event website on GitHub Pages is optional.
 
@@ -17,8 +19,6 @@ Launch the editor and open the local address printed in its terminal. Keep the f
 4. Use **Open project** to select the JSON backup. The imported draft replaces the current one. Look for **Project restored** and check the title again in **Purpose**.
 
 You can stop here. When ready to start your own event, back up your work before choosing **New draft**. [Publication](#publish-and-update) is a separate step that requires GitHub and a review.
-
-![Protest editor](docs/protest-editor.png)
 
 Free software under the [MIT license](LICENSE). No Protest account, subscription, custom domain, or hosted backend is required. Publication uses your own GitHub account.
 
