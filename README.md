@@ -2,15 +2,14 @@
 
 **Make some noise. Give people somewhere to show up.**
 
-Make a flier on your computer. After installation you can draft, preview, export and reopen your work offline without an account. Publishing an event website on GitHub Pages is optional.
+- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) and [verify and open it](#start-on-windows), or [build from source](#build-from-source).
+- **View a published flier** — [Open the fictional library example](https://agammann.github.io/protest-example/) to see how a cancellation appears on the public page.
 
-**Get the local editor** · [Windows x64 release](https://github.com/agammann/protest/releases/tag/v1.0.2) · [Source setup](#build-from-source)
-
-The [fictional example site](https://agammann.github.io/protest-example/) shows the output. To edit a draft, launch Protest on your computer and use the local address printed in its terminal.
+After installation you can draft, preview, export and reopen your work offline without an account. Publishing an event website on GitHub Pages is optional.
 
 ## Try it offline
 
-[Start on Windows](#start-on-windows) or [build from source](#build-from-source), then keep the fictional example for this walkthrough.
+Launch the editor and open the local address printed in its terminal. Keep the fictional example for this walkthrough.
 
 1. In **Purpose**, change **Protest title** to “Fictional Library Day”. Wait for **Saved on this computer** and check the flier preview.
 2. Select **Design** and **Download editable SVG**. Open the downloaded flier locally to check the title.
