@@ -2,7 +2,7 @@
 
 **Make some noise. Give people somewhere to show up.**
 
-- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) and [verify and open it](#start-on-windows), or [build from source](#build-from-source).
+- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) · [View editor screenshot](docs/protest-editor.png) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
 - **View a published flier** — [Open the fictional library example](https://agammann.github.io/protest-example/) to see how a cancellation appears on the public page.
 
 After installation you can draft, preview, export and reopen your work offline without an account. Publishing an event website on GitHub Pages is optional.
