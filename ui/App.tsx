@@ -9,7 +9,9 @@ export default function App() {
     [step, setStep] = useState(0),
     [view, setView] = useState("flier"),
     [showGuide, setShowGuide] = useState(false),
-    [error, setError] = useState(""),
+    [error, setError] = useState<string | { summary: string; details: string }>(
+      "",
+    ),
     [restored, setRestored] = useState(false),
     [saving, setSaving] = useState("Saved on this computer"),
     [revision, setRevision] = useState(0),
@@ -95,11 +97,21 @@ export default function App() {
     if (!file) return;
     await act(async () => {
       if (file.size > 64000) throw new Error("Project file is too large.");
-      const next = await api<Project>(
-        "project",
-        "PUT",
-        JSON.parse(await file.text()),
-      );
+      let next: Project;
+      try {
+        next = await api<Project>(
+          "project",
+          "PUT",
+          JSON.parse(await file.text()),
+        );
+      } catch (e) {
+        setError({
+          summary:
+            "Couldn’t open this project backup. Choose a backup saved by Protest.",
+          details: e instanceof Error ? e.message : String(e),
+        });
+        return;
+      }
       projectRef.current = next;
       setP(next);
       setRevision((v) => v + 1);
@@ -147,13 +159,14 @@ export default function App() {
       previous?.focus();
     };
   }, [showGuide]);
+  const errorMessage = typeof error === "string" ? error : error.summary;
   if (!p)
     return (
       <main className="loading">
         <h1>
           PROTEST<span>.</span>
         </h1>
-        <p role="status">{error || "Opening your local workspace…"}</p>
+        <p role="status">{errorMessage || "Opening your local workspace…"}</p>
       </main>
     );
   return (
@@ -188,7 +201,8 @@ export default function App() {
         />
       </header>
       <div role="status" className="restore-status">
-        {restored && `Project restored — ${p.title || "Untitled draft"} saved on this computer.`}
+        {restored &&
+          `Project restored — ${p.title || "Untitled draft"} saved on this computer.`}
       </div>
       <main>
         <section className="hero">
@@ -199,7 +213,8 @@ export default function App() {
           </h1>
           <div>
             <p>
-              Draft your flier offline. Preview it here and download it from Design.
+              Draft your flier offline. Preview it here and download it from
+              Design.
             </p>
             <small>No account needed. Publishing is optional.</small>
           </div>
@@ -221,8 +236,16 @@ export default function App() {
           ))}
         </nav>
         {error && (
-          <div className="error" role="alert">
-            {error}
+          <div className="error">
+            <div className="error-message">
+              <div role="alert">{errorMessage}</div>
+              {typeof error !== "string" && (
+                <details>
+                  <summary>Details</summary>
+                  <div>{error.details}</div>
+                </details>
+              )}
+            </div>
             <button className="text-button" onClick={() => setError("")}>
               Dismiss
             </button>

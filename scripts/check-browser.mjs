@@ -34,10 +34,23 @@ try{
  await layout('purpose');
  await page.getByRole('button',{name:'The guide',exact:true}).click();await page.getByLabel(/^Private planning notes/).fill('PRIVATE_PROTEST_V1_CANARY');await saved();await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'hidden'});
  const backup=await download('Save project','private-backup.json');const expected=JSON.parse(backup);assert.equal(expected.privateNotes,'PRIVATE_PROTEST_V1_CANARY');
- await page.getByRole('button',{name:'Open project',exact:true}).click();await page.locator('input[type=file]').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"broken":true}')});await page.getByRole('alert').waitFor();
+ const openBackup=async contents=>{await page.getByRole('button',{name:'Open project',exact:true}).click();await page.locator('input[type=file]').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(contents)});};
+ await openBackup('{"broken":true}');
+ const alert=page.getByRole('alert');await alert.waitFor();
+ assert.equal(await alert.innerText(),'Couldn’t open this project backup. Choose a backup saved by Protest.');
+ const diagnostics=page.locator('.error details');
+ assert.equal(await diagnostics.getAttribute('open'),null);
+ await diagnostics.locator('summary').click();assert.notEqual(await diagnostics.getAttribute('open'),null);
+ assert.match(await diagnostics.innerText(),/title:/);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
  assert.deepEqual((await(await page.request.get(base+'/api/session')).json()).project,expected);
+ await page.reload();
+ assert.equal(await page.getByLabel('Protest title',{exact:true}).inputValue(),expected.title);
+ await openBackup('{');await alert.waitFor();
+ assert.match(await alert.innerText(),/Couldn’t open this project backup/);
  await page.getByRole('button',{name:'Dismiss',exact:true}).click();
  await page.route('**/api/project',async route=>{if(route.request().method()==='PUT')return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Controlled save failure'})});return route.continue();});
+ await openBackup('{"broken":true}');await alert.waitFor();assert.equal(await alert.innerText(),'Controlled save failure');assert.equal(await diagnostics.count(),0);
  await page.getByLabel('Protest title',{exact:true}).fill('Fictional recovered title');await page.getByText('Not saved',{exact:true}).waitFor();
  assert.equal((await(await page.request.get(base+'/api/session')).json()).project.title,expected.title);
  await page.unroute('**/api/project');await page.getByRole('button',{name:'Dismiss',exact:true}).click();await page.getByLabel('Protest title',{exact:true}).fill(expected.title);await saved();
@@ -58,7 +71,7 @@ try{
  // Copy a saved project into a new data directory through the real import handler.
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'New draft',exact:true}).click();await page.getByRole('button',{name:'Load example',exact:true}).waitFor();assert.equal(await page.getByLabel('Protest title',{exact:true}).inputValue(),'');
  await page.getByRole('button',{name:'Open project',exact:true}).click();const restored=page.waitForResponse(response=>response.url()===base+'/api/project'&&response.request().method()==='PUT'&&response.request().postDataJSON()?.id===finalExpected.id);await page.locator('input[type=file]').setInputFiles(path.join(out,'final-private-backup.json'));assert.equal((await restored).status(),200);await saved();assert.deepEqual((await(await page.request.get(base+'/api/session')).json()).project,finalExpected);report.checks.push('replace draft then restore backup preserves exact ID and all private fields');
- await page.getByRole('status').filter({hasText:'Project restored'}).waitFor();
+ await page.getByRole('status').filter({hasText:'Project restored'}).waitFor();assert.equal(await page.getByRole('alert').count(),0);
  report.checks.push('full server restart preserves exact saved project and private notes');
  const generated=await buildFiles(finalExpected,'');
  const siteDir=path.join(data,'generated-public');await mkdir(siteDir);

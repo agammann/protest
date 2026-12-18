@@ -332,6 +332,13 @@ h2 {
   justify-content: space-between;
   gap: 20px;
 }
+.error-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.error-message details {
+  margin-top: 8px;
+}
 .themes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
