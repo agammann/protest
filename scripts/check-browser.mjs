@@ -34,7 +34,13 @@ try{
  await layout('purpose');
  await page.getByRole('button',{name:'The guide',exact:true}).click();await page.getByLabel(/^Private planning notes/).fill('PRIVATE_PROTEST_V1_CANARY');await saved();await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'hidden'});
  const backup=await download('Save project','private-backup.json');const expected=JSON.parse(backup);assert.equal(expected.privateNotes,'PRIVATE_PROTEST_V1_CANARY');
- const openBackup=async contents=>{await page.getByRole('button',{name:'Open project',exact:true}).click();await page.locator('input[type=file]').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(contents)});};
+ const openBackup=async (contents,confirm=true)=>{page.once('dialog',dialog=>confirm?dialog.accept():dialog.dismiss());await page.getByRole('button',{name:'Open project',exact:true}).click();await page.locator('input[type=file]').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(contents)});};
+ const prompt=page.waitForEvent('dialog');
+ await openBackup(JSON.stringify({...expected,title:'Different draft'}),false);
+ assert.match((await prompt).message(),/Replace the current draft.*Save project/);
+ assert.equal(await page.getByLabel('Protest title',{exact:true}).inputValue(),expected.title);
+ assert.deepEqual((await(await page.request.get(base+'/api/session')).json()).project,expected);
+ report.checks.push('cancelling import preserves the current and saved draft');
  await openBackup('{"broken":true}');
  const alert=page.getByRole('alert');await alert.waitFor();
  assert.equal(await alert.innerText(),'Couldn’t open this project backup. Choose a backup saved by Protest.');
@@ -70,6 +76,7 @@ try{
  await stop();base=await start();await page.goto(base);await page.getByLabel('Protest title',{exact:true}).waitFor();assert.deepEqual((await(await page.request.get(base+'/api/session')).json()).project,finalExpected);
  // Copy a saved project into a new data directory through the real import handler.
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'New draft',exact:true}).click();await page.getByRole('button',{name:'Load example',exact:true}).waitFor();assert.equal(await page.getByLabel('Protest title',{exact:true}).inputValue(),'');
+ page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Open project',exact:true}).click();const restored=page.waitForResponse(response=>response.url()===base+'/api/project'&&response.request().method()==='PUT'&&response.request().postDataJSON()?.id===finalExpected.id);await page.locator('input[type=file]').setInputFiles(path.join(out,'final-private-backup.json'));assert.equal((await restored).status(),200);await saved();assert.deepEqual((await(await page.request.get(base+'/api/session')).json()).project,finalExpected);report.checks.push('replace draft then restore backup preserves exact ID and all private fields');
  await page.getByRole('status').filter({hasText:'Project restored'}).waitFor();assert.equal(await page.getByRole('alert').count(),0);
  report.checks.push('full server restart preserves exact saved project and private notes');

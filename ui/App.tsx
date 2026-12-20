@@ -94,7 +94,13 @@ export default function App() {
     });
   };
   const load = async (file?: File) => {
-    if (!file) return;
+    if (
+      !file ||
+      !window.confirm(
+        "Replace the current draft with this backup? Cancel and choose Save project first to keep a copy of your current draft.",
+      )
+    )
+      return;
     await act(async () => {
       if (file.size > 64000) throw new Error("Project file is too large.");
       let next: Project;

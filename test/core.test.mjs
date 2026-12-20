@@ -87,6 +87,7 @@ test("only real drafts offer calendar and map actions", async () => {
   const sample = exampleProject();
   for (const status of ["scheduled", "cancelled"]) {
     const html = await siteHTML({ ...sample, status });
+    assert.equal(html.includes('id="details"><h2>CANCELLED'), status === "cancelled");
     assert.match(html, /Start Protest\.cmd/);
     assert.doesNotMatch(html, /href="event\.ics"|openstreetmap\.org/);
   }
