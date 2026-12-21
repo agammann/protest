@@ -5,6 +5,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  displayDate,
   exampleProject,
   newProject,
   projectSchema,
@@ -47,6 +48,13 @@ test("times use the event zone and reject skipped, ambiguous or inverted times",
   assert.throws(() => timing({ ...p, date: "2026-11-01", startTime: "01:30" }));
   assert.throws(() => timing({ ...p, endTime: "13:00" }));
   assert.throws(() => timing({ ...p, timezone: "made-up" }));
+});
+test("readiness requires editor dates and times without rolling invalid days forward", () => {
+  const p = exampleProject();
+  for (const change of [{ date: "20261017" }, { startTime: "14" }, { endTime: "1500" }])
+    assert.ok(readiness({ ...p, ...change }).length);
+  assert.equal(displayDate({ ...p, date: "2027-02-29" }), "DATE TO COME");
+  assert.match(displayDate({ ...p, date: "2028-02-29" }), /Feb 29/);
 });
 test("unfinished sources can be saved but cannot be published", () => {
   const p = projectSchema.parse({
@@ -129,7 +137,8 @@ test("long poster text remains in bounded viewbox and status is present", async 
 });
 test("store serializes concurrent writes and preserves project IDs", async () => {
   const store = new Store(await mkdtemp(join(tmpdir(), "protest-store-")));
-  const p = exampleProject();
+  const p = await store.project();
+  assert.equal((await store.project()).id, p.id);
   await Promise.all([
     store.save({ ...p, title: "first" }),
     store.save({ ...p, title: "second" }),

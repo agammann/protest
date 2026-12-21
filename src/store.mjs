@@ -5,6 +5,7 @@ import { projectSchema, exampleProject } from "./project.mjs";
 export class Store {
   constructor(root) {
     this.root = resolve(root);
+    this.initialProject = exampleProject();
     this.queue = Promise.resolve();
   }
   async read(name, fallback) {
@@ -30,7 +31,7 @@ export class Store {
   }
   async project() {
     return projectSchema.parse(
-      await this.read("project.json", exampleProject()),
+      await this.read("project.json", this.initialProject),
     );
   }
   async save(p) {

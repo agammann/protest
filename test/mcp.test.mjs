@@ -43,7 +43,7 @@ test("MCP stdio creates, updates and exports real local materials without public
     });
     const updated = await call("update_protest", {
       projectId: created.project.id,
-      changes: { organizer: "Community group" },
+      changes: { organizer: "Community group", format: "a4" },
     });
     assert.equal(updated.project.organizer, "Community group");
     const conflict = await client.callTool({
@@ -52,6 +52,10 @@ test("MCP stdio creates, updates and exports real local materials without public
     });
     assert.ok(conflict.isError);
     const exported = await call("export_materials");
+    assert.match(
+      await readFile(join(exported.directory, "flier.svg"), "utf8"),
+      /viewBox="0 0 816 1154"/,
+    );
     assert.equal(
       (await readFile(join(exported.directory, "flier.pdf")))
         .subarray(0, 4)

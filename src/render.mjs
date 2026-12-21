@@ -93,7 +93,7 @@ function wrap(doc, text, size, width, font) {
   }
   return lines;
 }
-export async function posterSVG(p, url = "", shape = "letter") {
+export async function posterSVG(p, url = "", shape = p.format) {
   const [anton, barlow, bold] = await fontsPromise;
   const measure = new PDFDocument({ autoFirstPage: false });
   measure

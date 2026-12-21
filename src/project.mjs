@@ -125,6 +125,13 @@ export function exampleProject() {
   };
 }
 export function timing(p) {
+  const clock = /^\d{2}:\d{2}$/;
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(p.date) ||
+    !clock.test(p.startTime) ||
+    (p.endTime && !clock.test(p.endTime))
+  )
+    throw new Error("Use YYYY-MM-DD for the date and HH:MM for times.");
   const start = Temporal.ZonedDateTime.from(
     `${p.date}T${p.startTime}[${p.timezone}]`,
     { disambiguation: "reject" },
@@ -194,7 +201,7 @@ export function displayDate(p) {
       month: "short",
       year: "numeric",
       timeZone: "UTC",
-    }).format(new Date(`${p.date}T12:00:00Z`));
+    }).format(new Date(`${Temporal.PlainDate.from(p.date)}T12:00:00Z`));
   } catch {
     return "DATE TO COME";
   }
