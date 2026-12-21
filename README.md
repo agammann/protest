@@ -2,6 +2,10 @@
 
 The fictional **Keep our library open** flier asks for evening hours. Private planning notes stay out of the exported flier but remain in the project backup. [See what’s safe to share](SECURITY.md).
 
+**[Edit a fictional flier](https://project-demos.alx21.chatgpt.site/protest/)** · [Demo source](https://github.com/agammann/protest/blob/main/docs/try-it.html)
+
+Preview your changes in this tab without publishing an event.
+
 - **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
 - **View a published flier** — [Open the fictional library example](https://agammann.github.io/protest-example/) to see how a cancellation appears on the public page.
 

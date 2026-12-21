@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Library flier editor · PROTEST.</title>
+<style>
+* {box-sizing:border-box}
+:root {--ink:#171713; --signal:#dcfa52; --paper:#f5f3ec; --red:#ef4c33}
+body {margin:0; background:var(--paper); color:var(--ink); font:16px/1.4 Arial,sans-serif}
+header,main {max-width:1080px; margin:auto; padding:0 32px}
+header,.row,nav,footer {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {height:78px}
+header strong {font-size:29px; letter-spacing:-1.4px; font-weight:1000}
+header b {color:#dc3219}
+a {color:inherit; text-underline-offset:4px; font-weight:bold; font-size:15px}
+nav {gap:24px}
+button,textarea,select {font:inherit; color:inherit; border:1.5px solid; border-radius:2px; background:#fffef9}
+button,select {cursor:pointer; font-weight:bold; min-height:44px; padding:8px 15px}
+button:hover,select:hover {background:var(--signal)}
+:focus-visible {outline:3px solid #2651d0; outline-offset:3px}
+main {display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(32px,6vw,85px); padding-bottom:46px}
+main:before {content:""; grid-column:1/-1; height:2px; background:var(--ink)}
+main {row-gap:34px}
+section {min-width:0}
+.sheet {border:2px solid; background:var(--signal); box-shadow:5px 5px 0 var(--ink); text-align:center}
+.band,.status {font-size:14px; font-weight:900; text-transform:uppercase; letter-spacing:1.1px; padding:9px; background:var(--ink); color:var(--signal)}
+.status {background:var(--red); color:var(--ink); font-size:24px; padding:4px; border-bottom:2px solid}
+.print {padding:6% 7% 5%}
+svg {display:block; width:100%; fill:currentColor}
+text {font:1000 100px Arial,sans-serif; stroke:currentColor; stroke-width:2px; letter-spacing:2.5px}
+.date {border-top:10px solid; margin:5% 0 4px; padding-top:4%; font-weight:900; font-size:clamp(16px,1.8vw,21px); text-transform:uppercase}
+.place {font-size:clamp(24px,3vw,36px); letter-spacing:-.7px; font-weight:1000; line-height:1.05; text-transform:uppercase}
+#ask {margin:5% 0; font-weight:bold; font-size:clamp(20px,2.1vw,26px); line-height:1.06; letter-spacing:-.7px}
+#ask,#notice,pre {white-space:pre-wrap; overflow-wrap:anywhere}
+.org {padding-top:4%; border-top:2px solid; font-weight:700}
+footer {margin:22px 0 0; font-size:14px; font-weight:bold; flex-wrap:wrap}
+footer span {text-transform:capitalize}
+#notice {margin:12px 0; border-left:5px solid var(--red); padding-left:12px}
+.eyebrow,label,.tag {font-size:14px; font-weight:bold}
+.eyebrow,.tag {text-transform:uppercase; letter-spacing:1px}
+.tag {background:#e1ded3; padding:2px 6px}
+h1,h2 {margin:3px 0 0; line-height:1.04; letter-spacing:-1.8px; font-size:clamp(32px,4vw,46px)}
+p {margin:10px 0}
+label {display:block; margin:19px 0 6px}
+textarea {width:100%; display:block; resize:vertical; padding:11px; min-height:68px}
+#demand {font-size:19px; font-weight:bold}
+select {flex:1; min-width:0}
+#cancel {background:transparent}
+#cancel:hover {background:#ffb4a8}
+.private {border-top:1px dashed; margin-top:20px}
+.private label {margin-top:16px}
+.private p {font-size:15px}
+.primary,[aria-pressed=true] {background:var(--ink); color:white; border-color:var(--ink)}
+.primary {width:100%; margin-top:8px; padding:14px}
+.primary:hover,[aria-pressed=true]:hover {color:var(--signal); background:#33332d}
+#warning {font-weight:bold; color:#a12312}
+dialog {width:min(94vw,580px); padding:24px; border:2px solid; color:inherit; background:var(--paper)}
+dialog::backdrop {background:#171713ab}
+dialog h2 {font-size:30px}
+.options {display:flex; margin:22px 0 14px}
+.options button {flex:1}
+pre {background:white; padding:15px; font:15px/1.5 monospace; max-height:45vh; overflow:auto; margin-bottom:0}
+@media(max-width:760px) {
+  main,header {max-width:500px; padding-inline:18px}
+  header {height:61px}
+  nav {gap:15px}
+  header strong {font-size:23px}
+  main {display:block}
+  .print {padding:14px 18px}
+  .band {font-size:14px; letter-spacing:0; padding:6px 0}
+  svg {height:clamp(115px,37vw,156px)}
+  .date {margin-top:10px; padding-top:8px; border-width:5px}
+  .org {padding-top:8px}
+  #ask {margin:10px 0}
+  footer {margin:15px 0 18px}
+  .eyebrow {display:none}
+  h1 {font-size:30px}
+  p {margin:6px 0}
+  label {margin-top:12px}
+  button,select {padding:8px 10px}
+  .row {gap:7px}
+  dialog {padding:16px}
+}
+@media(max-width:380px), (min-width:761px) and (max-width:940px) {
+  #cancel {max-width:125px}
+  select {padding-inline:6px}
+}
+@media(max-width:355px) {header strong {font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <strong>PROTEST<b>.</b></strong>
+  <nav><a href="https://github.com/agammann/protest">GitHub</a><button id="reset">Reset</button></nav>
+</header>
+<main>
+  <section aria-label="Public preview">
+    <div class="sheet" aria-live="polite">
+      <div class="band">Fictional example · No real event</div>
+      <div id="stamp" class="status" hidden></div>
+      <div class="print">
+        <svg viewBox="0 0 420 278" role="img" aria-label="Keep our library open" preserveAspectRatio="none">
+          <text x="1" y="75" textLength="415" lengthAdjust="spacingAndGlyphs">KEEP OUR</text>
+          <text x="1" y="171" textLength="415" lengthAdjust="spacingAndGlyphs">LIBRARY</text>
+          <text x="1" y="267" textLength="273" lengthAdjust="spacingAndGlyphs">OPEN</text>
+          <path d="M291 205Q321 203 350 219V269Q322 251 291 254ZM357 219Q385 203 415 205V254Q385 251 357 269Z"/>
+          <path d="M353 204V181M335 202L323 183M372 202L384 183" stroke="currentColor" stroke-width="8"/>
+        </svg>
+        <div class="date">Sat, Oct 17, 2026 / 2:00 PM PDT</div>
+        <div class="place">Civic Square</div>
+        Fictional example location
+        <p id="ask"></p>
+        <div class="org">Neighbors for the library</div>
+      </div>
+    </div>
+    <footer><div>Public flier · <span id="state"></span></div><a href="https://github.com/agammann/protest/blob/7239c453e54c2a4c2b0206e696589dc24ef734fc/src/project.mjs#L103-L176">Library fixture</a></footer>
+    <div id="notice" aria-live="polite" hidden></div>
+  </section>
+  <section aria-label="Local editor">
+    <div class="eyebrow">Fictional library project</div>
+    <h1>Flier editor</h1>
+    <p>Edits stay in this tab. Nothing is published.</p>
+    <form autocomplete="off" id="editor">
+      <label for="demand">Requested change</label>
+      <textarea rows="2" maxlength="400" id="demand">Keep evening hours in the next library budget.</textarea>
+      <label for="status">Event status</label>
+      <div class="row">
+        <select id="status">
+          <option value="scheduled">Scheduled</option>
+          <option value="updated">Updated</option>
+          <option value="postponed">Postponed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="completed">Completed</option>
+        </select>
+        <button id="cancel" type="button">Preview cancellation</button>
+      </div>
+      <label for="update">Public update on the event page</label>
+      <textarea id="update" rows="2" maxlength="1000"></textarea>
+      <p id="warning" role="status" hidden></p>
+      <div class="private">
+        <label class="row" for="notes">Private planning notes <span class="tag">Backup only</span></label>
+        <textarea id="notes" rows="2" maxlength="5000">Ask the volunteers to proofread the signs.</textarea>
+        <p>The full project backup keeps these notes. The public flier and event page leave them out.</p>
+      </div>
+      <button class="primary" id="inspect" type="button">Inspect public and private fields</button>
+    </form>
+  </section>
+</main>
+<dialog aria-labelledby="heading" id="compare">
+  <div class="row"><h2 id="heading">Project fields</h2><button id="close">Close</button></div>
+  <p>Selected fields from this sample. No files are created.</p>
+  <div class="options">
+    <button id="public" aria-pressed="true">Public output</button>
+    <button id="backup" aria-pressed="false">Private backup</button>
+  </div>
+  <p id="summary" role="status"></p>
+  <pre id="data" tabindex="0" aria-label="Selected JSON fields"></pre>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const editor = byId('editor');
+const cancellation = 'The gathering is cancelled. Please do not come to Civic Square.';
+function project() {
+  return {
+    example: true,
+    title: 'Keep our library open',
+    reason: 'A peaceful gathering for a library that stays open to everyone.',
+    demand: byId('demand').value,
+    status: byId('status').value,
+    update: byId('update').value,
+    privateNotes: byId('notes').value,
+    checks: [],
+    repo: 'library-gathering'
+  };
+}
+// publicProject from src/project.mjs, scoped to the fields above without Zod.
+function publicProject({privateNotes, checks, repo, ...data}) {
+  return data;
+}
+function render() {
+  const p = publicProject(project());
+  const scheduled = p.status === 'scheduled';
+  byId('stamp').hidden = scheduled;
+  byId('stamp').textContent = scheduled ? '' : p.status;
+  byId('state').textContent = p.status;
+  byId('ask').textContent = p.demand || p.reason;
+  byId('notice').hidden = !p.update.trim();
+  byId('notice').textContent = 'Event page · ' + p.status.toUpperCase() + '\n' + p.update;
+  const issues = [];
+  if ([p.demand, p.update].some(value => /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value))) {
+    issues.push('Remove unsupported control characters from the public text.');
+  }
+  if (!p.demand.trim()) issues.push('Requested change is missing.');
+  if (!scheduled && !p.update.trim()) issues.push('Explain the event status in the public update.');
+  byId('warning').hidden = !issues.length;
+  byId('warning').textContent = issues.join(' ');
+}
+function inspect(backup) {
+  byId('public').setAttribute('aria-pressed', !backup);
+  byId('backup').setAttribute('aria-pressed', backup);
+  byId('summary').textContent = backup
+    ? 'Keep the backup private. It includes notes, preparation checks and the repository name.'
+    : 'The public data excludes notes, preparation checks and the repository name.';
+  byId('data').textContent = JSON.stringify(backup ? project() : publicProject(project()), null, 2);
+  byId('data').scrollTop = 0;
+}
+editor.oninput = event => {
+  if (event.target.id === 'status' && byId('status').value !== 'cancelled' &&
+      byId('update').value === cancellation) byId('update').value = '';
+  render();
+};
+byId('cancel').onclick = () => {
+  byId('status').value = 'cancelled';
+  if (!byId('update').value.trim()) byId('update').value = cancellation;
+  render();
+  byId('stamp').scrollIntoView({block:'nearest'});
+};
+byId('inspect').onclick = () => {
+  inspect(false);
+  byId('compare').showModal();
+};
+byId('public').onclick = () => inspect(false);
+byId('backup').onclick = () => inspect(true);
+byId('close').onclick = () => byId('compare').close();
+byId('reset').onclick = () => {
+  editor.reset();
+  inspect(false);
+  render();
+};
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Protest contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
