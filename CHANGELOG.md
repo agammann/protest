@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Keep newer edits marked unsaved when an earlier save finishes.
+- Ask before replacing a draft with a backup and show details when a backup cannot be opened.
+- Use the same editable draft fields for the local MCP create and update tools.
+
 ## 1.0.2
 
 - Guide first-time users through offline editing and flier export, and confirm when a project backup has been restored.
