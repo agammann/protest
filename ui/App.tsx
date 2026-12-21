@@ -9,16 +9,17 @@ export default function App() {
     [step, setStep] = useState(0),
     [view, setView] = useState("flier"),
     [showGuide, setShowGuide] = useState(false),
-    [error, setError] = useState<string | { summary: string; details: string }>(
-      "",
-    ),
+    [saveError, setSaveError] = useState(""),
+    [operationError, setError] = useState<
+      string | { summary: string; details: string }
+    >(""),
     [restored, setRestored] = useState(false),
     [saving, setSaving] = useState("Saved on this computer"),
     [revision, setRevision] = useState(0),
     [busy, setBusy] = useState(false);
   const projectRef = useRef<Project | null>(null),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null),
-    queue = useRef(Promise.resolve()),
+    queue = useRef(Promise.resolve(true)),
     fileRef = useRef<HTMLInputElement>(null),
     guideRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -33,19 +34,30 @@ export default function App() {
   }, []);
   const save = (project: Project) => {
     setSaving("Saving…");
-    const job = queue.current
-      .catch(() => {})
-      .then(() => api("project", "PUT", project))
-      .then(() => {
-        if (projectRef.current === project) setSaving("Saved on this computer");
-        setRevision((v) => v + 1);
-      });
+    const current = () => projectRef.current === project && queue.current === job;
+    const job: Promise<boolean> = queue.current.then(async () => {
+      try {
+        await api("project", "PUT", project);
+      } catch (e) {
+        if (current()) {
+          setSaveError((e as Error).message);
+          setSaving("Not saved");
+        }
+        return false;
+      }
+      if (current()) {
+        setSaveError("");
+        setSaving("Saved on this computer");
+      }
+      setRevision((v) => v + 1);
+      return true;
+    });
     queue.current = job;
     return job;
   };
   const flush = async () => {
     if (timer.current) clearTimeout(timer.current);
-    if (projectRef.current) await save(projectRef.current);
+    return projectRef.current ? save(projectRef.current) : false;
   };
   const change = (key: keyof Project, value: any) => {
     if (!projectRef.current) return;
@@ -55,22 +67,14 @@ export default function App() {
     setRestored(false);
     setSaving("Unsaved changes");
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(
-      () =>
-        save(next).catch((e) => {
-          setError(e.message);
-          setSaving("Not saved");
-        }),
-      400,
-    );
+    timer.current = setTimeout(() => save(next), 400);
   };
   const act = async (fn: () => Promise<void>) => {
     setRestored(false);
     setBusy(true);
     setError("");
     try {
-      await flush();
-      await fn();
+      if (await flush()) await fn();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -165,6 +169,7 @@ export default function App() {
       previous?.focus();
     };
   }, [showGuide]);
+  const error = saveError || operationError;
   const errorMessage = typeof error === "string" ? error : error.summary;
   if (!p)
     return (
@@ -252,7 +257,10 @@ export default function App() {
                 </details>
               )}
             </div>
-            <button className="text-button" onClick={() => setError("")}>
+            <button
+              className="text-button"
+              onClick={() => (saveError ? setSaveError("") : setError(""))}
+            >
               Dismiss
             </button>
           </div>

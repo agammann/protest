@@ -11,7 +11,7 @@ export function Publish({
 }: {
   p: Project;
   change: (key: keyof Project, value: any) => void;
-  flush: () => Promise<void>;
+  flush: () => Promise<boolean>;
   onError: (v: string) => void;
   onDownload: (type: string) => void;
 }) {
@@ -25,8 +25,7 @@ export function Publish({
     setBusy(true);
     onError("");
     try {
-      await flush();
-      await fn();
+      if (await flush()) await fn();
     } catch (e) {
       onError((e as Error).message);
     } finally {

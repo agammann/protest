@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Clear an earlier save error when the latest draft saves successfully. Keep unrelated alerts visible.
+
 ## 1.0.3
 
 - Keep newer edits marked unsaved when an earlier save finishes.

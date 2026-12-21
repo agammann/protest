@@ -53,13 +53,41 @@ try{
  await page.reload();
  assert.equal(await page.getByLabel('Protest title',{exact:true}).inputValue(),expected.title);
  await openBackup('{');await alert.waitFor();
+ const title=page.getByLabel('Protest title',{exact:true});
+ await title.fill('Fictional edit after invalid backup');await saved();
+ assert.equal(await alert.count(),1);
  assert.match(await alert.innerText(),/Couldn’t open this project backup/);
  await page.getByRole('button',{name:'Dismiss',exact:true}).click();
- await page.route('**/api/project',async route=>{if(route.request().method()==='PUT')return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Controlled save failure'})});return route.continue();});
+ await page.route('**/api/project',async route=>{if(route.request().method()==='PUT')return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:route.request().postDataJSON().title==='Fictional recovered title'?'Latest save failed':'Controlled save failure'})});return route.continue();});
  await openBackup('{"broken":true}');await alert.waitFor();assert.equal(await alert.innerText(),'Controlled save failure');assert.equal(await diagnostics.count(),0);
- await page.getByLabel('Protest title',{exact:true}).fill('Fictional recovered title');await page.getByText('Not saved',{exact:true}).waitFor();
- assert.equal((await(await page.request.get(base+'/api/session')).json()).project.title,expected.title);
- await page.unroute('**/api/project');await page.getByRole('button',{name:'Dismiss',exact:true}).click();await page.getByLabel('Protest title',{exact:true}).fill(expected.title);await saved();
+ await title.fill('Fictional recovered title');
+ await page.getByText('Latest save failed',{exact:true}).waitFor();await page.getByText('Not saved',{exact:true}).waitFor();
+ assert.equal((await(await page.request.get(base+'/api/session')).json()).project.title,'Fictional edit after invalid backup');
+ await page.unroute('**/api/project');await title.fill(expected.title);await saved();
+ assert.equal(await alert.count(),0);
+ const holdSave=async value=>{
+  const pending=Promise.withResolvers();
+  await page.route('**/api/project',route=>pending.resolve(route),{times:1});
+  await Promise.all([page.waitForRequest('**/api/project'),title.fill(value)]);
+  return pending.promise;
+ };
+ for(const fail of [true,false]){
+  const older=await holdSave('Fictional earlier edit');
+  const value=fail?'Fictional latest edit':expected.title;
+  const newer=holdSave(value);
+  await page.getByText('Unsaved changes',{exact:true}).waitFor();
+  if(fail)await older.fulfill({status:400,json:{error:'Earlier save failed'}});
+  else await older.continue();
+  const latest=await newer;
+  assert.equal(await alert.count(),0);
+  assert.equal(await page.locator('.draft-controls [role=status]').innerText(),'Saving…');
+  await latest.continue();
+  await saved();
+  assert.equal(await alert.count(),0);
+  await page.reload();
+  assert.equal(await title.inputValue(),value);
+ }
+ report.checks.push('delayed saves cannot override pending edits or leave stale errors after reload');
  report.checks.push('invalid backup and failed save preserve stored draft; corrected save succeeds');
  await page.getByRole('button',{name:'Continue to details',exact:true}).click();await page.getByRole('combobox',{name:'Event status',exact:true}).selectOption('cancelled');await page.getByLabel(/^Public update/).fill('Fictional cancellation. No actual event.');await saved();await layout('details');
  await page.getByRole('button',{name:'Choose your design',exact:true}).click();await page.getByRole('button',{name:/Broadcast/}).click();await page.getByRole('combobox',{name:'Paper size',exact:true}).selectOption('a4');await saved();
