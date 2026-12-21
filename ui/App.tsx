@@ -37,7 +37,7 @@ export default function App() {
       .catch(() => {})
       .then(() => api("project", "PUT", project))
       .then(() => {
-        setSaving("Saved on this computer");
+        if (projectRef.current === project) setSaving("Saved on this computer");
         setRevision((v) => v + 1);
       });
     queue.current = job;

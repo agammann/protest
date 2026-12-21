@@ -19,6 +19,15 @@ const server = new McpServer(
   { name: "protest", version: metadata.version },
   { maxToolInputElements: 128 },
 );
+const editableFields = projectSchema
+  .omit({
+    version: true,
+    id: true,
+    example: true,
+    checks: true,
+    privateNotes: true,
+  })
+  .partial();
 const result = (v) => ({
   content: [{ type: "text", text: JSON.stringify(v, null, 2) }],
 });
@@ -48,15 +57,7 @@ server.registerTool(
     description:
       "Create a new local draft. Does not publish. Replacing an existing draft requires replaceCurrent=true; save a project backup first.",
     inputSchema: {
-      details: projectSchema
-        .omit({
-          version: true,
-          id: true,
-          example: true,
-          checks: true,
-          privateNotes: true,
-        })
-        .partial(),
+      details: editableFields,
       replaceCurrent: z.boolean().default(false),
     },
     annotations: { destructiveHint: true },
@@ -78,15 +79,7 @@ server.registerTool(
       "Update supplied fields in the local draft. Uses an expected project ID to avoid editing a different draft. Does not publish or include private notes.",
     inputSchema: {
       projectId: z.guid(),
-      changes: projectSchema
-        .omit({
-          version: true,
-          id: true,
-          example: true,
-          privateNotes: true,
-          checks: true,
-        })
-        .partial(),
+      changes: editableFields,
     },
     annotations: { destructiveHint: false },
   },
