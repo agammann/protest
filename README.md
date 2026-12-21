@@ -1,6 +1,6 @@
 # PROTEST.
 
-**Make some noise. Give people somewhere to show up.**
+The fictional **Keep our library open** flier asks for evening hours. Private planning notes stay out of the exported flier but remain in the project backup. [See what’s safe to share](SECURITY.md).
 
 - **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.2) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
 - **View a published flier** — [Open the fictional library example](https://agammann.github.io/protest-example/) to see how a cancellation appears on the public page.
