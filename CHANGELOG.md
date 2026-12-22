@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- Require YYYY-MM-DD dates and HH:MM times for publication and show “DATE TO COME” for invalid calendar dates.
+- Keep the initial draft ID stable across reads before the first save.
+- Use the draft’s selected paper size for SVG flier exports, including MCP exports.
+
 ## 1.0.4
 
 - Clear an earlier save error when the latest draft saves successfully. Keep unrelated alerts visible.
