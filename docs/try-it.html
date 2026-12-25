@@ -145,7 +145,9 @@ pre {background:white; padding:15px; font:15px/1.5 monospace; max-height:45vh; o
         <textarea id="notes" rows="2" maxlength="5000">Ask the volunteers to proofread the signs.</textarea>
         <p>The full project backup keeps these notes. The public flier and event page leave them out.</p>
       </div>
-      <button class="primary" id="inspect" type="button">Inspect public and private fields</button>
+      <h2>Review before exporting</h2>
+      <p>Check what would be included in the public flier and what stays in the private backup. This preview creates no files or publication.</p>
+      <button class="primary" id="inspect" type="button">Review simulated export</button>
     </form>
   </section>
 </main>
@@ -157,6 +159,7 @@ pre {background:white; padding:15px; font:15px/1.5 monospace; max-height:45vh; o
     <button id="backup" aria-pressed="false">Private backup</button>
   </div>
   <p id="summary" role="status"></p>
+  <p id="export-check" role="status"></p>
   <pre id="data" tabindex="0" aria-label="Selected JSON fields"></pre>
 </dialog>
 <script>
@@ -204,6 +207,10 @@ function inspect(backup) {
   byId('summary').textContent = backup
     ? 'Keep the backup private. It includes notes, preparation checks and the repository name.'
     : 'The public data excludes notes, preparation checks and the repository name.';
+  const warnings = !byId('warning').hidden;
+  byId('export-check').textContent = backup ? 'Private backup preview only. Never publish these contents.' :
+    warnings ? 'Review required: ' + byId('warning').textContent :
+    'Preview ready: public fields contain no private backup notes.';
   byId('data').textContent = JSON.stringify(backup ? project() : publicProject(project()), null, 2);
   byId('data').scrollTop = 0;
 }
@@ -227,8 +234,8 @@ byId('backup').onclick = () => inspect(true);
 byId('close').onclick = () => byId('compare').close();
 byId('reset').onclick = () => {
   editor.reset();
-  inspect(false);
   render();
+  inspect(false);
 };
 render();
 </script>
