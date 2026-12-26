@@ -1,7 +1,7 @@
 import test from "node:test";
 import { request } from "node:http";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import fs, { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -145,6 +145,45 @@ test("store serializes concurrent writes and preserves project IDs", async () =>
   ]);
   assert.equal((await store.project()).title, "second");
   assert.equal((await store.project()).id, p.id);
+});
+test(
+  "a short Windows file lock does not lose a replacement draft",
+  {
+    skip: process.platform !== "win32",
+  },
+  async (t) => {
+    const root = await mkdtemp(join(tmpdir(), "protest-retry-"));
+    t.after(() => fs.rm(root, { recursive: true, force: true }));
+    const store = new Store(root);
+    await store.save(exampleProject());
+    const rename = fs.rename;
+    const failures = ["EPERM", "EBUSY"];
+    t.mock.method(fs, "rename", async (tmp, dest) => {
+      if (failures.length)
+        throw Object.assign(new Error("locked"), { code: failures.shift() });
+      return rename(tmp, dest);
+    });
+    const next = newProject();
+    await store.save(next);
+    assert.equal(failures.length, 0);
+    assert.deepEqual(await store.project(), next);
+    assert.deepEqual(await fs.readdir(root), ["project.json"]);
+  },
+);
+test("a failed replacement keeps the previous draft and removes temporary data", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "protest-failure-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new Store(root);
+  const original = exampleProject();
+  await store.save(original);
+  const error = Object.assign(new Error("disk full"), { code: "ENOSPC" });
+  const rename = t.mock.method(fs, "rename", async () => {
+    throw error;
+  });
+  await assert.rejects(store.save(newProject()), error);
+  assert.equal(rename.mock.callCount(), 1);
+  assert.deepEqual(await store.project(), original);
+  assert.deepEqual(await fs.readdir(root), ["project.json"]);
 });
 test("local API blocks cross origin writes, missing sessions and DNS rebinding", async () => {
   const app = await startServer({
