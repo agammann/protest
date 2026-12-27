@@ -6,7 +6,7 @@ The fictional **Keep our library open** flier asks for evening hours. Private pl
 
 Preview your changes in this tab without publishing an event.
 
-- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.5) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
+- **Make a flier on your computer** — [Get the Windows x64 editor](https://github.com/agammann/protest/releases/tag/v1.0.6) · [Verify and open it](#start-on-windows) · [Build from source](#build-from-source)
 - **View a published flier** — [Open the fictional library example](https://agammann.github.io/protest-example/) to see how a cancellation appears on the public page.
 
 <a href="docs/protest-editor.png"><img src="docs/protest-editor.png" alt="Protest editor and flier preview" width="280"></a>
@@ -26,14 +26,14 @@ You can stop here. When ready to start your own event, back up your work before 
 
 Free software under the [MIT license](LICENSE). No Protest account, subscription, custom domain, or hosted backend is required. Publication uses your own GitHub account.
 
-Version 1.0.5 includes Windows and source packages. See the [verification record](docs/VERIFICATION.md) for earlier checks.
+Version 1.0.6 includes Windows and source packages. See the [verification record](docs/VERIFICATION.md) for earlier checks.
 
 ## Start on Windows
 
-Download `Protest-1.0.5-windows-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/agammann/protest/releases/tag/v1.0.5). Check the ZIP's SHA256 against its line in that file:
+Download `Protest-1.0.6-windows-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/agammann/protest/releases/tag/v1.0.6). Check the ZIP's SHA256 against its line in that file:
 
 ```powershell
-Get-FileHash .\Protest-1.0.5-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Protest-1.0.6-windows-x64.zip -Algorithm SHA256
 ```
 
 Extract the **whole folder**, then double click **Start Protest.cmd**. The Windows x64 package includes Node.js, GitHub CLI and production dependencies; it needs no separate Node.js installation. Keep its terminal window open while you work. The editor normally opens at `http://127.0.0.1:4317`; it chooses another local port if that port is occupied.
@@ -46,7 +46,7 @@ Extract the **whole folder**, then double click **Start Protest.cmd**. The Windo
 
 Requires Node.js **24 or newer** and **pnpm 11.19.0**. [GitHub CLI](https://cli.github.com/) is needed only to publish. Install pnpm if necessary with `npm install --global pnpm@11.19.0`.
 
-Download [`protest_1.0.5_source.zip`](https://github.com/agammann/protest/releases/tag/v1.0.5), verify its SHA256, and extract it. From the extracted project directory:
+Download [`protest_1.0.6_source.zip`](https://github.com/agammann/protest/releases/tag/v1.0.6), verify its SHA256, and extract it. From the extracted project directory:
 
 ```sh
 pnpm install --frozen-lockfile

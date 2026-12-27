@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Review a simulated public export and retry draft replacement when a Windows preview temporarily holds the file.
+
 ## 1.0.5
 
 - Require YYYY-MM-DD dates and HH:MM times for publication and show “DATE TO COME” for invalid calendar dates.
